@@ -82,7 +82,7 @@ export const adapters: Record<Agent, Adapter> = {
     rule: 'last registered source wins (documented OpenCode V2); explicit sources are not enumerated',
   },
 }
-export const home = () => path.resolve(process.env.AGENTHUB_AGENT_HOME || os.homedir())
+export const home = () => path.resolve(process.env.AGENTHUB_AGENT_HOME || fs.realpathSync.native(os.homedir()))
 export function destination(r: Roots, who: Agent, scope: Scope, overrides: Partial<Record<Agent, string>>) {
   const dir = overrides[who] ?? adapters[who].root(r, scope)
   guard(dir)

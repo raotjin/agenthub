@@ -16,7 +16,7 @@ const pair = ['agenthub.json','agenthub.lock.json']
 const has = fs.existsSync
 const open = p => fs.readFileSync(p,'utf8')
 function sandbox(t) {
-  const box=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'agenthub-test-'))
+  const box=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'agenthub-test-'))
   t.after(()=>fs.rmSync(box,{recursive:true,force:true}))
   const home=path.join(box,'home'), state=path.join(box,'state')
   fs.mkdirSync(home)

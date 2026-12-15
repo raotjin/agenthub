@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
 const repo=fileURLToPath(new URL('../',import.meta.url))
-const tmp=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'agenthub-native-'))
+const tmp=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'agenthub-native-'))
 const home=path.join(tmp,'home'), project=path.join(tmp,'repo'), other=path.join(tmp,'other')
 for (const p of [home,project,other]) fs.mkdirSync(p)
 const cfg=path.join(home,'.config')

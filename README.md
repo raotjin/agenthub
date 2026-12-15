@@ -15,7 +15,7 @@ npm install -g .
 agenthub --help
 ```
 
-Alternatively run `npm pack` after building, then `npm install -g ./agenthub-skills-0.1.0.tgz`. Use `node dist/cli.js` if you do not want a global executable.
+Alternatively run `npm pack` after building, then `npm install -g ./agenthub-skills-0.1.1.tgz`. Use `node dist/cli.js` if you do not want a global executable.
 
 ## Walkthrough
 

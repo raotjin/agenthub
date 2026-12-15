@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const repo=fileURLToPath(new URL('../',import.meta.url))
-const temp=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'agenthub-pack-'))
+const temp=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'agenthub-pack-'))
 const npm=process.env.npm_execpath
 assert.ok(npm,'Run via npm run pack:smoke')
 function run(cwd,args) {
@@ -19,8 +19,17 @@ function run(cwd,args) {
 try {
   const [packed]=JSON.parse(run(repo,['pack','--json','--pack-destination',temp]))
   assert.ok(packed.files.some(f=>f.path==='dist/cli.js'))
-  fs.writeFileSync(path.join(temp,'package.json'),'{"name":"agenthub-smoke","version":"1.0.0","private":true}')
-  run(temp,['install','--offline','--ignore-scripts','--no-audit','--no-fund',path.join(temp,packed.filename)])
+  const spec='file:./'+packed.filename
+  const consumer={name:'agenthub-smoke',version:'1.0.0',private:true,dependencies:{'agenthub-skills':spec}}
+  const locked=JSON.parse(fs.readFileSync(path.join(repo,'package-lock.json'),'utf8'))
+  const pkg=locked.packages['']
+  const packages=Object.fromEntries(Object.entries(locked.packages).filter(([key,value])=>key&&!value.dev))
+  packages['']={name:consumer.name,version:consumer.version,dependencies:consumer.dependencies}
+  packages['node_modules/agenthub-skills']={version:packed.version,resolved:spec,integrity:packed.integrity,
+    dependencies:pkg.dependencies,bin:pkg.bin,engines:pkg.engines,license:pkg.license}
+  fs.writeFileSync(path.join(temp,'package.json'),JSON.stringify(consumer))
+  fs.writeFileSync(path.join(temp,'package-lock.json'),JSON.stringify({name:consumer.name,version:consumer.version,lockfileVersion:3,requires:true,packages}))
+  run(temp,['ci','--offline','--ignore-scripts','--no-audit','--no-fund'])
   fs.cpSync(path.join(repo,'fixtures'),path.join(temp,'fixtures'),{recursive:true})
   const result=JSON.parse(run(temp,['exec','--offline','--','agenthub','add','fixtures/skills/review-notes','--agent','codex','--json']))
   assert.ok(result.result.operation)
