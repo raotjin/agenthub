@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "skills": [
+    {
+      "id": "review-notes",
+      "description": "Review changed files and identify verification gaps",
+      "source": { "type": "local", "path": "fixtures/skills/review-notes" }
+    }
+  ]
+}
